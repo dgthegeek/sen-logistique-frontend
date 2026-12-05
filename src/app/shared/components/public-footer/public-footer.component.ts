@@ -93,6 +93,12 @@ import { RouterModule } from '@angular/router';
                   <span>Devenir partenaire</span>
                 </a>
               </li>
+              <li>
+                <a routerLink="/api-docs" class="hover:text-white transition-colors flex items-center gap-2">
+                  <i class="fa-solid fa-code text-primary"></i>
+                  <span>Documentation API</span>
+                </a>
+              </li>
             </ul>
           </div>
 

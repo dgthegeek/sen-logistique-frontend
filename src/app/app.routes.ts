@@ -46,6 +46,7 @@ import { ProfilComponent } from './shared/components/profil/profil.component';
 import { CreerLivraisonVendeurComponent } from './features/admin/creer-livraison-vendeur/creer-livraison-vendeur.component';
 import { ImpressionQrComponent } from './features/admin/impression-qr/impression-qr.component';
 import { AProposComponent } from './pages/a-propos/a-propos.component';
+import { ApiDocsComponent } from './pages/api-docs/api-docs.component';
 
 // Finances livreurs (partagé coordinateur / admin) + historiques par rôle
 import { FinancesLivreursComponent } from './features/finances-livreurs/finances-livreurs.component';
@@ -63,6 +64,7 @@ export const routes: Routes = [
   { path: '', component: LandingComponent },
 
   { path: 'a-propos', component: AProposComponent },
+  { path: 'api-docs', component: ApiDocsComponent },
   { path: 'conditions-utilisation', component: ConditionsUtilisationComponent },
   { path: 'politique-confidentialite', component: PolitiqueConfidentialiteComponent },
   

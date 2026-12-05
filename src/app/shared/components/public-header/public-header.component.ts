@@ -28,6 +28,7 @@ import { ThemeService } from '../../../core/services/theme.service';
             <a (click)="navigateToSection('tarifs')" class="nav-link">Tarifs</a>
             <a (click)="navigateToSection('why-dioks')" class="nav-link">Pourquoi Dioks ?</a>
             <a routerLink="/a-propos" class="nav-link" routerLinkActive="text-primary">À propos</a>
+            <a routerLink="/api-docs" class="nav-link" routerLinkActive="text-primary">Développeurs</a>
             <a (click)="navigateToSection('contact')" class="nav-link">Contact</a>
           </div>
 
@@ -65,6 +66,7 @@ import { ThemeService } from '../../../core/services/theme.service';
           <a (click)="navigateToSection('tarifs')" class="block px-4 py-2 hover:bg-muted rounded cursor-pointer">Tarifs</a>
           <a (click)="navigateToSection('why-dioks')" class="block px-4 py-2 hover:bg-muted rounded cursor-pointer">Pourquoi Dioks ?</a>
           <a routerLink="/a-propos" (click)="mobileMenuOpen = false" class="block px-4 py-2 hover:bg-muted rounded">À propos</a>
+          <a routerLink="/api-docs" (click)="mobileMenuOpen = false" class="block px-4 py-2 hover:bg-muted rounded">Développeurs</a>
           <a (click)="navigateToSection('contact')" class="block px-4 py-2 hover:bg-muted rounded cursor-pointer">Contact</a>
           <div class="border-t pt-3 space-y-2">
             <a routerLink="/tracking" (click)="mobileMenuOpen = false" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary rounded-lg hover:bg-primary hover:text-white transition-all"> 

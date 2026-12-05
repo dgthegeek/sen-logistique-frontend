@@ -1,0 +1,217 @@
+<app-public-header></app-public-header>
+
+<main class="bg-background">
+  <!-- En-tête -->
+  <section class="bg-gradient-to-br from-primary/10 via-background to-primary/5 py-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h1 class="text-3xl sm:text-4xl font-bold text-foreground mb-2">
+        <i class="fa-solid fa-code"></i> API Partenaire Dioks
+      </h1>
+      <p class="text-muted-foreground">
+        Créez automatiquement des livraisons avec paiement à la livraison (COD) depuis votre
+        propre plateforme, sans passer par l'interface vendeur Dioks.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 text-foreground">
+
+      <!-- Sommaire -->
+      <nav class="card p-4">
+        <p class="font-semibold mb-2">Sommaire</p>
+        <ul class="text-sm text-primary space-y-1 list-disc pl-5">
+          <li><a href="#authentification">Authentification</a></li>
+          <li><a href="#creer-commande">Créer une commande</a></li>
+          <li><a href="#idempotence">Éviter les doublons</a></li>
+          <li><a href="#suivi">Suivre le statut</a></li>
+          <li><a href="#erreurs">Codes d'erreur</a></li>
+          <li><a href="#limites">À savoir</a></li>
+        </ul>
+      </nav>
+
+      <!-- Authentification -->
+      <div id="authentification">
+        <h2 class="text-xl font-bold mb-3">1. Authentification</h2>
+        <p class="text-muted-foreground mb-3">
+          Aucun identifiant/mot de passe à gérer côté intégration : une <strong>clé API</strong> propre
+          à votre compte vendeur identifie chaque appel. Connectez-vous à votre compte Dioks, puis
+          allez dans <strong>Mon compte → Intégrations</strong> pour révéler ou générer votre clé.
+        </p>
+        <p class="text-muted-foreground mb-3">
+          ⚠️ Régénérer votre clé invalide immédiatement l'ancienne : toute intégration qui l'utilise
+          encore cessera de fonctionner tant qu'elle n'est pas mise à jour.
+        </p>
+        <p class="text-muted-foreground mb-2">Envoyez-la dans l'en-tête de chaque requête :</p>
+        <pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto text-sm font-mono">X-Api-Key: dioks_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</pre>
+      </div>
+
+      <!-- Créer une commande -->
+      <div id="creer-commande">
+        <h2 class="text-xl font-bold mb-3">2. Créer une commande</h2>
+        <p class="text-muted-foreground mb-3">
+          Une fois créée, la commande suit exactement le même parcours qu'une commande saisie
+          depuis l'interface vendeur (file de confirmation, dispatch, livraison).
+        </p>
+        <pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto text-sm font-mono">POST {{ baseUrl }}/partner/commandes
+Content-Type: application/json
+X-Api-Key: dioks_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+X-Idempotency-Key: votre-id-commande-123</pre>
+
+        <p class="font-semibold mt-5 mb-2">Corps de la requête</p>
+        <div class="overflow-x-auto mb-3">
+          <table class="w-full text-sm border border-border rounded-lg">
+            <thead class="bg-muted/50">
+              <tr class="text-left">
+                <th class="p-2">Champ</th>
+                <th class="p-2">Type</th>
+                <th class="p-2">Obligatoire</th>
+                <th class="p-2">Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-t border-border"><td class="p-2 font-mono">nomClient</td><td class="p-2">string</td><td class="p-2">Oui</td><td class="p-2 text-muted-foreground">Nom du client final</td></tr>
+              <tr class="border-t border-border"><td class="p-2 font-mono">telephoneClient</td><td class="p-2">string</td><td class="p-2">Oui</td><td class="p-2 text-muted-foreground">Téléphone du client final (9 chiffres min, +221 optionnel)</td></tr>
+              <tr class="border-t border-border"><td class="p-2 font-mono">adresseComplete</td><td class="p-2">string</td><td class="p-2">Oui</td><td class="p-2 text-muted-foreground">Adresse de livraison en texte libre</td></tr>
+              <tr class="border-t border-border"><td class="p-2 font-mono">descriptionProduit</td><td class="p-2">string</td><td class="p-2">Oui</td><td class="p-2 text-muted-foreground">Description du ou des produits commandés</td></tr>
+              <tr class="border-t border-border"><td class="p-2 font-mono">montantCOD</td><td class="p-2">number</td><td class="p-2">Oui</td><td class="p-2 text-muted-foreground">Montant à encaisser à la livraison, en FCFA (entre 1 000 et 10 000 000)</td></tr>
+              <tr class="border-t border-border"><td class="p-2 font-mono">commune</td><td class="p-2">string</td><td class="p-2">Non</td><td class="p-2 text-muted-foreground">Ex. "Dakar"</td></tr>
+              <tr class="border-t border-border"><td class="p-2 font-mono">quartier</td><td class="p-2">string</td><td class="p-2">Non</td><td class="p-2 text-muted-foreground">Ex. "Mermoz"</td></tr>
+              <tr class="border-t border-border"><td class="p-2 font-mono">pointRepere</td><td class="p-2">string</td><td class="p-2">Non</td><td class="p-2 text-muted-foreground">Repère pour faciliter la livraison</td></tr>
+              <tr class="border-t border-border"><td class="p-2 font-mono">notesPourLivreur</td><td class="p-2">string</td><td class="p-2">Non</td><td class="p-2 text-muted-foreground">Instructions pour le livreur</td></tr>
+              <tr class="border-t border-border"><td class="p-2 font-mono">urgence</td><td class="p-2">string</td><td class="p-2">Non</td><td class="p-2 text-muted-foreground">"NORMAL" ou "EXPRESS"</td></tr>
+              <tr class="border-t border-border"><td class="p-2 font-mono">creneauSouhaite</td><td class="p-2">string</td><td class="p-2">Non</td><td class="p-2 text-muted-foreground">"MATIN", "APRES_MIDI" ou "SOIR"</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-sm text-muted-foreground mb-3">
+          Vous n'avez pas besoin d'enregistrer vos produits dans le catalogue Dioks : le montant
+          COD que vous envoyez est utilisé tel quel.
+        </p>
+
+        <p class="font-semibold mt-5 mb-2">Exemple de requête</p>
+        <pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto text-sm font-mono">curl -X POST {{ baseUrl }}/partner/commandes \
+  -H "Content-Type: application/json" \
+  -H "X-Api-Key: dioks_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" \
+  -H "X-Idempotency-Key: ndimbeul-commande-4821" \
+  -d &#39;&#123;
+    "nomClient": "AÃ¯ssatou Ndiaye",
+    "telephoneClient": "772345678",
+    "adresseComplete": "CitÃ© Biagui, Villa 45",
+    "commune": "Dakar",
+    "quartier": "Mermoz",
+    "descriptionProduit": "Ensemble wax",
+    "montantCOD": 35000,
+    "notesPourLivreur": "Appeler avant d&#39;arriver"
+  &#125;&#39;</pre>
+
+        <p class="font-semibold mt-5 mb-2">Réponse (201 Created)</p>
+        <pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto text-sm font-mono">&#123;
+  "id": 1234,
+  "numeroTracking": "DKR-20261205-00042",
+  "statut": "NOUVELLE",
+  "montantCOD": 35000,
+  "fraisLivraison": 1500,
+  "montantARecevoir": 33500,
+  "message": "Statut: NOUVELLE"
+&#125;</pre>
+        <p class="text-sm text-muted-foreground">
+          Conservez <span class="font-mono">numeroTracking</span> : c'est votre référence pour suivre
+          le statut de la commande (voir plus bas).
+        </p>
+      </div>
+
+      <!-- Idempotence -->
+      <div id="idempotence">
+        <h2 class="text-xl font-bold mb-3">3. Éviter les doublons</h2>
+        <p class="text-muted-foreground mb-3">
+          L'en-tête <span class="font-mono">X-Idempotency-Key</span> est optionnel mais fortement
+          recommandé. Envoyez-y votre propre identifiant de commande. Si vous renvoyez un appel avec
+          la même clé (retry réseau, double clic...), Dioks renvoie la commande déjà créée au lieu
+          d'en créer une seconde.
+        </p>
+        <p class="text-muted-foreground">
+          <strong>Sans cette clé, aucune protection contre les doublons n'est appliquée</strong> :
+          chaque appel crée une nouvelle livraison, même involontairement répété.
+        </p>
+      </div>
+
+      <!-- Suivi -->
+      <div id="suivi">
+        <h2 class="text-xl font-bold mb-3">4. Suivre le statut d'une commande</h2>
+        <p class="text-muted-foreground mb-3">
+          Endpoint public, sans clé API, à interroger avec le <span class="font-mono">numeroTracking</span>
+          reçu à la création :
+        </p>
+        <pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto text-sm font-mono">GET {{ baseUrl }}/tracking/DKR-20261205-00042</pre>
+
+        <p class="font-semibold mt-5 mb-2">Réponse</p>
+        <pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto text-sm font-mono">&#123;
+  "numeroTracking": "DKR-20261205-00042",
+  "statut": "EN_LIVRAISON",
+  "destination": "Mermoz",
+  "montantAPayer": 35000,
+  "timeline": [
+    &#123; "etape": "COMMANDE_CREEE", "date": "2026-12-05T09:12:00Z" &#125;,
+    &#123; "etape": "COLIS_RECUPERE", "date": "2026-12-05T11:03:00Z" &#125;,
+    &#123; "etape": "EN_COURS_LIVRAISON", "date": "2026-12-05T14:20:00Z" &#125;
+  ]
+&#125;</pre>
+
+        <p class="font-semibold mt-5 mb-2">Valeurs possibles de <span class="font-mono">statut</span></p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border border-border rounded-lg">
+            <thead class="bg-muted/50">
+              <tr class="text-left"><th class="p-2">Statut</th><th class="p-2">Signification</th></tr>
+            </thead>
+            <tbody>
+              <tr class="border-t border-border"><td class="p-2 font-mono">NOUVELLE</td><td class="p-2 text-muted-foreground">Commande reçue, pas encore traitée</td></tr>
+              <tr class="border-t border-border"><td class="p-2 font-mono">A_APPELER</td><td class="p-2 text-muted-foreground">En attente d'appel de confirmation au client</td></tr>
+              <tr class="border-t border-border"><td class="p-2 font-mono">CONFIRMEE</td><td class="p-2 text-muted-foreground">Confirmée par le client</td></tr>
+              <tr class="border-t border-border"><td class="p-2 font-mono">PRETE_A_LIVRER</td><td class="p-2 text-muted-foreground">En attente d'attribution à un livreur</td></tr>
+              <tr class="border-t border-border"><td class="p-2 font-mono">ASSIGNEE</td><td class="p-2 text-muted-foreground">Attribuée à un livreur</td></tr>
+              <tr class="border-t border-border"><td class="p-2 font-mono">EN_LIVRAISON</td><td class="p-2 text-muted-foreground">En cours de livraison</td></tr>
+              <tr class="border-t border-border"><td class="p-2 font-mono">LIVREE</td><td class="p-2 text-muted-foreground">Livrée, paiement encaissé</td></tr>
+              <tr class="border-t border-border"><td class="p-2 font-mono">ECHEC</td><td class="p-2 text-muted-foreground">Livraison non aboutie (voir motif)</td></tr>
+              <tr class="border-t border-border"><td class="p-2 font-mono">ANNULEE</td><td class="p-2 text-muted-foreground">Annulée</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-sm text-muted-foreground mt-3">
+          Il n'existe pas de notification automatique (webhook) de Dioks vers votre plateforme :
+          interrogez cet endpoint à intervalle régulier pour suivre l'évolution d'une commande.
+        </p>
+      </div>
+
+      <!-- Erreurs -->
+      <div id="erreurs">
+        <h2 class="text-xl font-bold mb-3">5. Codes d'erreur</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border border-border rounded-lg">
+            <thead class="bg-muted/50">
+              <tr class="text-left"><th class="p-2">Code</th><th class="p-2">Cause</th></tr>
+            </thead>
+            <tbody>
+              <tr class="border-t border-border"><td class="p-2 font-mono">201</td><td class="p-2 text-muted-foreground">Commande créée (ou déjà existante, si clé d'idempotence réutilisée)</td></tr>
+              <tr class="border-t border-border"><td class="p-2 font-mono">400</td><td class="p-2 text-muted-foreground">Champ obligatoire manquant ou invalide (voir le champ <span class="font-mono">message</span> de la réponse)</td></tr>
+              <tr class="border-t border-border"><td class="p-2 font-mono">403</td><td class="p-2 text-muted-foreground">Clé API manquante, invalide, ou compte vendeur suspendu/bloqué</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- À savoir -->
+      <div id="limites">
+        <h2 class="text-xl font-bold mb-3">6. À savoir</h2>
+        <ul class="list-disc pl-6 text-muted-foreground space-y-1">
+          <li>Pas de webhook sortant pour l'instant : le suivi se fait par interrogation de l'endpoint de tracking.</li>
+          <li>Pas d'environnement de test séparé : chaque appel crée une vraie livraison, visible par notre équipe. Contactez-nous si un compte ou un mode dédié aux tests vous serait utile.</li>
+          <li>Les montants sont en francs CFA (FCFA), sans décimales.</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<app-public-footer></app-public-footer>
