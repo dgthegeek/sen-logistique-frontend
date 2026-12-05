@@ -26,7 +26,6 @@
           <li><a href="#idempotence">Éviter les doublons</a></li>
           <li><a href="#suivi">Suivre le statut</a></li>
           <li><a href="#erreurs">Codes d'erreur</a></li>
-          <li><a href="#limites">À savoir</a></li>
         </ul>
       </nav>
 
@@ -84,11 +83,6 @@ X-Idempotency-Key: votre-id-commande-123</pre>
             </tbody>
           </table>
         </div>
-        <p class="text-sm text-muted-foreground mb-3">
-          Vous n'avez pas besoin d'enregistrer vos produits dans le catalogue Dioks : le montant
-          COD que vous envoyez est utilisé tel quel.
-        </p>
-
         <p class="font-semibold mt-5 mb-2">Exemple de requête</p>
         <pre class="bg-gray-900 text-gray-100 rounded-lg p-4 overflow-x-auto text-sm font-mono">curl -X POST {{ baseUrl }}/partner/commandes \
   -H "Content-Type: application/json" \
@@ -178,8 +172,7 @@ X-Idempotency-Key: votre-id-commande-123</pre>
           </table>
         </div>
         <p class="text-sm text-muted-foreground mt-3">
-          Il n'existe pas de notification automatique (webhook) de Dioks vers votre plateforme :
-          interrogez cet endpoint à intervalle régulier pour suivre l'évolution d'une commande.
+          Interrogez cet endpoint à intervalle régulier pour suivre l'évolution d'une commande.
         </p>
       </div>
 
@@ -198,16 +191,6 @@ X-Idempotency-Key: votre-id-commande-123</pre>
             </tbody>
           </table>
         </div>
-      </div>
-
-      <!-- À savoir -->
-      <div id="limites">
-        <h2 class="text-xl font-bold mb-3">6. À savoir</h2>
-        <ul class="list-disc pl-6 text-muted-foreground space-y-1">
-          <li>Pas de webhook sortant pour l'instant : le suivi se fait par interrogation de l'endpoint de tracking.</li>
-          <li>Pas d'environnement de test séparé : chaque appel crée une vraie livraison, visible par notre équipe. Contactez-nous si un compte ou un mode dédié aux tests vous serait utile.</li>
-          <li>Les montants sont en francs CFA (FCFA), sans décimales.</li>
-        </ul>
       </div>
 
     </div>
