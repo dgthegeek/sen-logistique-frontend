@@ -74,20 +74,25 @@ export class CreerLivraisonVendeurComponent implements OnInit {
 
   ngOnInit() {
     this.setupSearchDebounce();
-    this.loadProduits();
   }
 
-  loadProduits() {
-    this.apiService.getProduits(undefined, undefined, 0, 200).subscribe({
+  /**
+   * Charge les produits du vendeur sélectionné (filtrés côté backend par
+   * vendeurId). Avant, on chargeait les 200 produits les plus récents de
+   * toute la plateforme puis on filtrait côté client : un produit plus
+   * ancien qu'un vendeur n'apparaissait alors plus du tout dès que 200+
+   * produits plus récents (d'autres vendeurs) avaient été créés depuis.
+   */
+  loadProduits(vendeurId: number) {
+    this.apiService.getProduits(undefined, vendeurId, 0, 200).subscribe({
       next: (p) => this.produits = p.content.filter(pr => pr.actif),
       error: () => {}
     });
   }
 
-  /** Produits actifs du partenaire sélectionné. */
+  /** Produits actifs du partenaire sélectionné (déjà filtrés par le backend). */
   get produitsDuVendeur(): Produit[] {
-    if (!this.selectedVendeur) { return []; }
-    return this.produits.filter(p => p.vendeurId === this.selectedVendeur!.id);
+    return this.selectedVendeur ? this.produits : [];
   }
 
   /** Total des produits du panier (prix x quantité). */
@@ -198,6 +203,8 @@ export class CreerLivraisonVendeurComponent implements OnInit {
   selectVendeur(vendeur: VendeurDTO) {
     this.selectedVendeur = vendeur;
     this.currentStep = 1;
+    this.produits = [];
+    this.loadProduits(vendeur.id);
   }
 
   loadCommunes() {
